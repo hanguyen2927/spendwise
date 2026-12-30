@@ -27,13 +27,11 @@ def test_get_returns_added_expense(
     assert expense == repo.get("e01")
 
 
-def test_get_unknown_id_raises_not_found(
-    repo: InMemoryExpenseRepository, expense: Expense
-) -> None:
+def test_get_unknown_id_raises_not_found(repo: InMemoryExpenseRepository) -> None:
     # "E9": exact message, and error.value.expense_id
     with pytest.raises(ExpenseNotFoundError) as error:
         repo.get("E9")
-    assert str(error.value) == f"Expense {'E9'} not found"
+    assert str(error.value) == "Expense 'E9' not found"
 
 
 def test_total_spent_sums_all_expenses(

@@ -92,6 +92,7 @@ def test_parse_rejects_unknown_category() -> None:
     with pytest.raises(InvalidExpenseError) as error:
         parse_expense({**RAW, "category": "foood"})
     assert str(error.value) == "unknown category: foood"
+    assert isinstance(error.value.__cause__, ValueError)
 
 
 def test_parse_rejects_invalid_date() -> None:
@@ -99,6 +100,7 @@ def test_parse_rejects_invalid_date() -> None:
     with pytest.raises(InvalidExpenseError) as error:
         parse_expense({**RAW, "spent_on": "28/12/2026"})
     assert str(error.value) == "invalid date: 28/12/2026"
+    assert isinstance(error.value.__cause__, ValueError)
 
 
 @pytest.mark.parametrize("field", ["id", "amount", "category", "spent_on"])
