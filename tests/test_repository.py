@@ -31,7 +31,7 @@ def test_get_unknown_id_raises_not_found(repo: InMemoryExpenseRepository) -> Non
     # "E9": exact message, and error.value.expense_id
     with pytest.raises(ExpenseNotFoundError) as error:
         repo.get("E9")
-    assert str(error.value) == "Expense 'E9' not found"
+    assert str(error.value) == "Expense E9 not found"
 
 
 def test_total_spent_sums_all_expenses(
