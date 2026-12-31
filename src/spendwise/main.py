@@ -1,10 +1,12 @@
 from datetime import date
+from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException
 
-from .errors import ExpenseNotFoundError
+from .errors import ExpenseNotFoundError, InvalidExpenseError
 from .models import Category, Expense
 from .repository import InMemoryExpenseRepository
+from .schemas import ExpenseCreate, ExpenseResponse
 
 app = FastAPI()
 
@@ -61,3 +63,48 @@ def get_expense(expense_id: str) -> Expense:
         return repo.get(expense_id)
     except ExpenseNotFoundError as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
+
+
+@app.post("/expenses", status_code=201)
+def create_expense(expense: ExpenseCreate) -> ExpenseResponse:
+    try:
+        new_expense = Expense(
+            id=str(uuid4()),
+            amount=expense.amount,
+            category=expense.category,
+            spent_on=expense.spent_on,
+            note=expense.note,
+        )
+
+        repo.add(new_expense)
+    except InvalidExpenseError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
+    return ExpenseResponse.model_validate(new_expense)
+
+
+@app.delete("/expenses/{expense_id}", status_code=204)
+def delete_expense(expense_id: str) -> None:
+    try:
+        repo.delete(expense_id)
+    except ExpenseNotFoundError as e:
+        raise HTTPException(status_code=404, detail=str(e)) from e
+
+
+@app.put("/expenses/{expense_id}")
+def update_expense(expense_id: str, expense: ExpenseCreate) -> ExpenseResponse:
+    try:
+        new_expense = Expense(
+            id=expense_id,
+            amount=expense.amount,
+            category=expense.category,
+            spent_on=expense.spent_on,
+            note=expense.note,
+        )
+
+        repo.update(new_expense)
+
+    except InvalidExpenseError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
+    except ExpenseNotFoundError as e:
+        raise HTTPException(status_code=404, detail=str(e)) from e
+    return ExpenseResponse.model_validate(new_expense)
