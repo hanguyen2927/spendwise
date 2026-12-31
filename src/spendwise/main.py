@@ -48,19 +48,19 @@ def health() -> dict[str, str]:
 @app.get("/expenses")
 def list_expenses(
     category: Category | None = None, min_amount: int = 0
-) -> list[Expense]:
+) -> list[ExpenseResponse]:
     all_items = repo.list_all()
     return [
-        item
+        ExpenseResponse.model_validate(item)
         for item in all_items
         if (item.category == category or category is None) and item.amount >= min_amount
     ]
 
 
 @app.get("/expenses/{expense_id}")
-def get_expense(expense_id: str) -> Expense:
+def get_expense(expense_id: str) -> ExpenseResponse:
     try:
-        return repo.get(expense_id)
+        return ExpenseResponse.model_validate(repo.get(expense_id))
     except ExpenseNotFoundError as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
 

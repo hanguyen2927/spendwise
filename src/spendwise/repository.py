@@ -26,22 +26,21 @@ class InMemoryExpenseRepository:
         self._items[expense.id] = expense
 
     def get(self, expense_id: str) -> Expense:
-        if expense_id not in self._items:
-            raise ExpenseNotFoundError(expense_id)
+        self._check_expense_exist(expense_id)
         return self._items[expense_id]
 
     def list_all(self) -> list[Expense]:
         return list(self._items.values())
 
     def update(self, expense: Expense) -> None:
-        self.check_expense_exist(expense_id=expense.id)
+        self._check_expense_exist(expense_id=expense.id)
         self.add(expense)
 
     def delete(self, expense_id: str) -> None:
-        self.check_expense_exist(expense_id=expense_id)
+        self._check_expense_exist(expense_id=expense_id)
         del self._items[expense_id]
 
-    def check_expense_exist(self, expense_id: str) -> None:
+    def _check_expense_exist(self, expense_id: str) -> None:
         if expense_id not in self._items:
             raise ExpenseNotFoundError(expense_id)
 
