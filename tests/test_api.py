@@ -25,8 +25,8 @@ def test_health() -> None:
 def test_list_expenses(url: str, expected_ids: list[str]) -> None:
     # status is 200, and the ids in the response equal expected_ids
     response = client.get(url)
-    ids = [item["id"] for item in response.json()]
     assert response.status_code == 200
+    ids = [item["id"] for item in response.json()]
     assert ids == expected_ids
 
 
@@ -47,6 +47,7 @@ def test_get_expense_returns_one_expense() -> None:
         "note": "",
     }
     assert response.json() == json
+    assert response.status_code == 200
 
 
 def test_get_unknown_expense_returns_404() -> None:
