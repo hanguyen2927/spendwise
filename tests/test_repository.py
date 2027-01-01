@@ -70,3 +70,43 @@ def test_transaction_rolls_back_on_error(
             replace(expense, amount=-30_000, id="e05")
     assert len(repo.list_all()) == 1
     assert repo.list_all()[0].id == "e01"
+
+
+def test_update_replaces_expense(
+    repo: InMemoryExpenseRepository, expense: Expense
+) -> None:
+    # add expense, update it with replace(expense, amount=...)
+    # get("e01") returns the new expense, and list_all() still has 1 item
+    repo.add(expense)
+    repo.update(replace(expense, amount=1234))
+    updated_item = repo.get("e01")
+    assert len(repo.list_all()) == 1
+    assert updated_item.id == "e01"
+    assert updated_item.amount == 1234
+
+
+def test_update_unknown_id_raises_not_found(
+    repo: InMemoryExpenseRepository, expense: Expense
+) -> None:
+    with pytest.raises(ExpenseNotFoundError) as error:
+        repo.update(expense)
+    assert str(error.value) == "Expense e01 not found"
+    assert error.value.expense_id == "e01"
+
+
+def test_delete_removes_expense(
+    repo: InMemoryExpenseRepository, expense: Expense
+) -> None:
+    # add, delete, then list_all() is []
+    repo.add(expense)
+    repo.delete("e01")
+    assert len(repo.list_all()) == 0
+
+
+def test_delete_unknown_id_raises_not_found(repo: InMemoryExpenseRepository) -> None:
+    # "E9": exact message
+    # update without add: exact message
+    with pytest.raises(ExpenseNotFoundError) as error:
+        repo.delete("E9")
+    assert str(error.value) == "Expense E9 not found"
+    assert error.value.expense_id == "E9"
