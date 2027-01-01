@@ -3,7 +3,15 @@ from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException
 
-from .errors import ExpenseNotFoundError, InvalidExpenseError
+from .budget_models import Budget
+from .budget_repository import InMemoryBudgetRepository
+from .budget_schemas import BudgetCreate, BudgetResponse
+from .errors import (
+    BudgetNotFoundError,
+    ExpenseNotFoundError,
+    InvalidBudgetError,
+    InvalidExpenseError,
+)
 from .models import Category, Expense
 from .repository import InMemoryExpenseRepository
 from .schemas import ExpenseCreate, ExpenseResponse
@@ -37,7 +45,13 @@ def create_repo() -> InMemoryExpenseRepository:
     return repo
 
 
+def create_budget_repo() -> InMemoryBudgetRepository:
+    repo = InMemoryBudgetRepository()
+    return repo
+
+
 repo = create_repo()
+budget_repo = create_budget_repo()
 
 
 @app.get("/health")
@@ -108,3 +122,66 @@ def update_expense(expense_id: str, expense: ExpenseCreate) -> ExpenseResponse:
     except ExpenseNotFoundError as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
     return ExpenseResponse.model_validate(new_expense)
+
+
+@app.get("/budgets")
+def list_budgets(
+    category: Category | None = None, min_limit: int = 0
+) -> list[BudgetResponse]:
+    all_items = budget_repo.list_all()
+    return [
+        BudgetResponse.model_validate(item)
+        for item in all_items
+        if (item.category == category or category is None) and item.limit >= min_limit
+    ]
+
+
+@app.get("/budgets/{budget_id}")
+def get_budget(budget_id: str) -> BudgetResponse:
+    try:
+        return BudgetResponse.model_validate(budget_repo.get(budget_id))
+    except BudgetNotFoundError as e:
+        raise HTTPException(status_code=404, detail=str(e)) from e
+
+
+@app.post("/budgets", status_code=201)
+def create_budget(budget: BudgetCreate) -> BudgetResponse:
+    try:
+        new_budget = Budget(
+            id=str(uuid4()),
+            limit=budget.limit,
+            category=budget.category,
+            warn_at=budget.warn_at,
+        )
+
+        budget_repo.add(new_budget)
+    except InvalidBudgetError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
+    return BudgetResponse.model_validate(new_budget)
+
+
+@app.delete("/budgets/{budget_id}", status_code=204)
+def delete_budget(budget_id: str) -> None:
+    try:
+        budget_repo.delete(budget_id)
+    except BudgetNotFoundError as e:
+        raise HTTPException(status_code=404, detail=str(e)) from e
+
+
+@app.put("/budgets/{budget_id}")
+def update_budgets(budget_id: str, budget: BudgetCreate) -> BudgetResponse:
+    try:
+        new_budget = Budget(
+            id=budget_id,
+            limit=budget.limit,
+            category=budget.category,
+            warn_at=budget.warn_at,
+        )
+
+        budget_repo.update(new_budget)
+
+    except InvalidBudgetError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
+    except BudgetNotFoundError as e:
+        raise HTTPException(status_code=404, detail=str(e)) from e
+    return BudgetResponse.model_validate(new_budget)
