@@ -88,7 +88,6 @@ def test_update_replaces_expense(
 def test_update_unknown_id_raises_not_found(
     repo: InMemoryExpenseRepository, expense: Expense
 ) -> None:
-    # update without add: exact message
     with pytest.raises(ExpenseNotFoundError) as error:
         repo.update(expense)
     assert str(error.value) == "Expense e01 not found"

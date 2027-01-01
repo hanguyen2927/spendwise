@@ -71,13 +71,13 @@ def test_get_unknown_expense_returns_404() -> None:
 def test_create_expense() -> None:
     # POST VALID: status is 201, and amount, category, spent_on, note are correct
     # GET with the new id: status is 200, and the same body
-    response = client.post("/expenses", json=VALID)
+    response = client.post("/expenses", json={**VALID, "note": "lunch"})
     assert response.status_code == 201
     created = response.json()
     assert created["amount"] == 45_000
     assert created["category"] == "food"
     assert created["spent_on"] == "2026-12-30"
-    assert created["note"] == ""
+    assert created["note"] == "lunch"
     new_item = client.get(f"/expenses/{created['id']}")
     assert new_item.status_code == 200
     assert created == new_item.json()
@@ -100,11 +100,12 @@ def test_create_rejects_future_date() -> None:
 def test_update_expense() -> None:
     # PUT E1 with VALID: status is 200, id is still "E1", new amount
     # GET E1: the same body as the PUT response
-    updated_item = client.put("/expenses/E1", json=VALID)
+    updated_item = client.put("/expenses/E1", json={**VALID, "note": "lunch"})
     updated_response = updated_item.json()
     assert updated_item.status_code == 200
     assert updated_response["id"] == "E1"
     assert updated_response["amount"] == 45_000
+    assert updated_response["note"] == "lunch"
 
     item = client.get("/expenses/E1")
     assert item.status_code == 200
