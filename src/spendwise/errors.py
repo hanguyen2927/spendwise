@@ -1,5 +1,13 @@
-class ExpenseError(Exception):
+class SpendWiseError(Exception):
     """Base class for all errors in this app."""
+
+
+class ExpenseError(SpendWiseError):
+    """Base class for all expense errors in this app."""
+
+
+class BudgetError(SpendWiseError):
+    """Base class for all budget errors in this app."""
 
 
 class InvalidExpenseError(ExpenseError):
@@ -12,11 +20,11 @@ class ExpenseNotFoundError(ExpenseError):
         self.expense_id = expense_id
 
 
-class InvalidBudgetError(ExpenseError):
+class InvalidBudgetError(BudgetError):
     """Raised when a budget breaks a validation rule."""
 
 
-class BudgetNotFoundError(ExpenseError):
+class BudgetNotFoundError(BudgetError):
     def __init__(self, budget_id: str) -> None:
         super().__init__(f"Budget {budget_id} not found")
         self.budget_id = budget_id

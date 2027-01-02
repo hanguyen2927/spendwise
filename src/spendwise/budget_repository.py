@@ -17,8 +17,8 @@ class BudgetRepository(Protocol):
 
 
 class InMemoryBudgetRepository:
-    def __init__(self) -> None:  # constructor
-        self._items: dict[str, Budget] = {}  # one dict per object
+    def __init__(self) -> None:
+        self._items: dict[str, Budget] = {}
 
     def add(self, budget: Budget) -> None:
         self._items[budget.id] = budget

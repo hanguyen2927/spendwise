@@ -23,4 +23,4 @@ class Budget:
         if self.warn_at <= 0:
             raise InvalidBudgetError("warn_at must be positive")
         if self.warn_at > self.limit:
-            raise InvalidBudgetError("warn_at have to be less than limit")
+            raise InvalidBudgetError("warn_at must not be more than limit")

@@ -169,7 +169,7 @@ def delete_budget(budget_id: str) -> None:
 
 
 @app.put("/budgets/{budget_id}")
-def update_budgets(budget_id: str, budget: BudgetCreate) -> BudgetResponse:
+def update_budget(budget_id: str, budget: BudgetCreate) -> BudgetResponse:
     try:
         new_budget = Budget(
             id=budget_id,
