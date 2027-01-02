@@ -56,6 +56,8 @@ def test_create_rejects_warn_at_above_limit_with_message() -> None:
         ("limit", -5),
         ("category", "carrrr"),
         ("warn_at", "abc"),
+        ("limit", 0),
+        ("warn_at", 0),
     ],
 )
 def test_create_rejects_invalid_field(field: str, value: object) -> None:
@@ -76,12 +78,13 @@ def test_list_budgets_is_empty_at_start() -> None:
 @pytest.mark.parametrize(
     ("url", "expected_limits"),
     [
-        # TODO: no filter, category only, min_limit only (exact value and one above),
+        # no filter, category only, min_limit only (exact value and one above),
         # both filters, and no match
         ("/budgets", [1_000_000, 2_000_001, 3_000_001]),
         ("/budgets?category=food", [1_000_000]),
-        ("/budgets?min_limit=3_000_000", [3_000_001]),
-        ("/budgets?category=food&min_limit=3_000_000", []),
+        ("/budgets?min_limit=3000001", [3_000_001]),
+        ("/budgets?min_limit=3000002", []),
+        ("/budgets?category=food&min_limit=3000000", []),
     ],
 )
 def test_list_budgets_filters(url: str, expected_limits: list[int]) -> None:
@@ -112,16 +115,18 @@ def test_get_unknown_budget() -> None:
 def test_update_budget() -> None:
     # create a budget, then PUT different values: status, same id, new values
     # GET it: the same body as the PUT response
-    response = client.post("/budgets", json={**VALID, "warn_at": 300_000}).json()
+    response = client.post("/budgets", json=VALID).json()
     id = response["id"]
     updated_item = client.put(
-        f"/budgets/{id}", json={**VALID, "limit": 1_700_000, "category": "bills"}
+        f"/budgets/{id}",
+        json={**VALID, "limit": 1_700_000, "category": "bills", "warn_at": 300_000},
     )
     updated_response = updated_item.json()
     assert updated_item.status_code == 200
     assert updated_response["id"] == id
     assert updated_response["limit"] == 1_700_000
     assert updated_response["category"] == "bills"
+    assert updated_response["warn_at"] == 300_000
 
     item = client.get(f"/budgets/{id}")
     assert item.status_code == 200
